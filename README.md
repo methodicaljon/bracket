@@ -1,5 +1,7 @@
 # Bracket
 
+Start with the [release checklist](RELEASE.md) and [Bracket vs Kwords launch playbook](launch/RACE.md). Use the Node server for the app, API and local PDF and OCR readers.
+
 Bracket is a finance planner that runs in the browser. Pay, tax, spending, and career tools stay on the device. This repository adds username accounts and a Stripe monthly subscription without locking those offline tools.
 
 The original app notes are in [README.txt](README.txt).

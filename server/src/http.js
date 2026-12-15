@@ -8,6 +8,15 @@ import { HttpError } from './errors.js';
 import { OFFERS } from './entitlement.js';
 
 const PUBLIC_FILES = new Map([
+  ...[
+    'pdfjs-dist/legacy/build/pdf.min.mjs',
+    'pdfjs-dist/legacy/build/pdf.worker.min.mjs',
+    'tesseract.js/dist/tesseract.min.js',
+    'tesseract.js/dist/worker.min.js',
+    'tesseract.js-core/tesseract-core-lstm.wasm.js',
+    '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'
+  ].map(file => ['/readers/' + path.basename(file), 'node_modules/' + file]),
+  ...['valley.svg', 'manrope.woff2', 'studio.css', 'studio.js'].map(name => ['/' + name, name]),
   ['/', 'index.html'],
   ['/index.html', 'index.html'],
   ['/config.js', 'config.js'],
@@ -19,6 +28,8 @@ const PUBLIC_FILES = new Map([
 ]);
 
 const TYPES = {
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.css': 'text/css',
+  '.mjs': 'text/javascript',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
@@ -141,7 +152,7 @@ export function createHandler(deps) {
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'strict-origin',
       'x-frame-options': 'DENY',
-      'cache-control': name === 'index.html' || name === 'sw.js' || name === 'config.js' ? 'no-cache' : 'public, max-age=86400'
+      'cache-control': name === 'index.html' || name === 'sw.js' || name === 'config.js' || name.startsWith('studio.') ? 'no-cache' : 'public, max-age=86400'
     };
     if (ext === '.html') headers['content-security-policy'] = CSP;
     res.writeHead(200, headers);

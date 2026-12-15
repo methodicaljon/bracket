@@ -1,0 +1,3 @@
+week_end_utc,product,launch_baseline_usd,usd_monthly_active,usd_annual_active,cad_monthly_active,cad_annual_active,usd_per_cad,mrr_usd,first_paid_utc,new_paid,churned,trial_starts,mature_trials,mature_paid,qualified_visits,founder_hours,promo_spend_usd,observation,next_test
+,Bracket,,,,,,,"=ROUND(D2+E2/12+(F2+G2/12)*H2,2)",,,,,,,,,,,
+,Kwords,,,,,,,"=ROUND(D3+E3/12+(F3+G3/12)*H3,2)",,,,,,,,,,,

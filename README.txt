@@ -1,3 +1,5 @@
+Archived original notes. Use RELEASE.md and README.md for the current Node build and deployment.
+
 BRACKET - installable app
 
 What's in this folder

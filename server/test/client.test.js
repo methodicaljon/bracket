@@ -166,7 +166,7 @@ test('original icon files keep their roles', () => {
 
 test('service worker drops stale caches and does not cache API responses', async () => {
   const source = readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(source, /bracket-v7/);
+  assert.match(source, /bracket-v8/);
   const store = new Map();
   const listeners = {};
   let fetchCalls = 0;
@@ -202,10 +202,12 @@ test('service worker drops stale caches and does not cache API responses', async
   };
   vm.runInNewContext(source, sandbox, { filename: 'sw.js' });
   store.set('bracket-v6', new Map([['http://localhost/index.html', true]]));
+  store.set('other-app', new Map());
   let activateDone;
   listeners.activate({ waitUntil(p) { activateDone = p; } });
   await activateDone;
   assert.equal(store.has('bracket-v6'), false);
+  assert.equal(store.has('other-app'), true);
 
   let apiResponded = false;
   listeners.fetch({
@@ -223,18 +225,18 @@ test('service worker drops stale caches and does not cache API responses', async
   await freshDone;
   assert.equal(body, 'fresh');
   assert.ok(fetchCalls >= 1);
-  assert.equal(store.get('bracket-v7').has('http://localhost/index.html'), true);
-  const before = store.get('bracket-v7').size;
+  assert.equal(store.get('bracket-v8').has('http://localhost/index.html'), true);
+  const before = store.get('bracket-v8').size;
   let notesDone;
   listeners.fetch({
     request: { method: 'GET', url: 'http://localhost/notes.txt' },
     respondWith(p) { notesDone = p; }
   });
   await notesDone;
-  assert.equal(store.get('bracket-v7').has('http://localhost/notes.txt'), false);
-  assert.equal(store.get('bracket-v7').size, before);
+  assert.equal(store.get('bracket-v8').has('http://localhost/notes.txt'), false);
+  assert.equal(store.get('bracket-v8').size, before);
 
-  store.get('bracket-v7').set('http://localhost/index.html', true);
+  store.get('bracket-v8').set('http://localhost/index.html', true);
   sandbox.fetch = async () => { throw new Error('offline'); };
   let offline = '';
   let offlineDone;

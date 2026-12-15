@@ -27,7 +27,7 @@ test('password markup stays masked and uses password autocomplete', () => {
 test('sign-in, create, and reset do not leave a password in a text field', { timeout: 30000 }, async (t) => {
   let puppeteer;
   try { puppeteer = await import('puppeteer-core'); } catch { puppeteer = null; }
-  const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome'].find((file) => {
+  const chrome = ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((file) => {
     try { readFileSync(file); return true; } catch { return false; }
   });
   if (!puppeteer || !chrome) {
@@ -37,7 +37,7 @@ test('sign-in, create, and reset do not leave a password in a text field', { tim
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     const name = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\//, '');
-    if (!['index.html', 'config.js', 'manifest.webmanifest', 'sw.js'].includes(name) && !name.startsWith('icon-')) {
+    if (!['index.html', 'studio.js', 'studio.css', 'config.js', 'manifest.webmanifest', 'sw.js'].includes(name) && !name.startsWith('icon-')) {
       res.writeHead(404); res.end(); return;
     }
     const type = name.endsWith('.js') ? 'text/javascript' : name.endsWith('.html') ? 'text/html' : 'text/plain';

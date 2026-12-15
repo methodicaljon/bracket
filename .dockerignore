@@ -1,0 +1,15 @@
+*
+!package*.json
+!server/
+server/*
+!server/src/
+!server/src/**
+!index.html
+!config.js
+!studio.*
+!valley.svg
+!manrope.woff2
+!Manrope-LICENSE.txt
+!icon-*.png
+!manifest.webmanifest
+!sw.js

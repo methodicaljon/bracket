@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bracket vs Kwords • Race studio</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;background:#ecf4f0;color:#0b3032;margin:0}main{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:4vw;max-width:1250px;margin:5vh auto;padding:20px}h1{letter-spacing:-.045em;margin:0}small{font-weight:800;letter-spacing:.12em;color:#087863}label{display:block;font-weight:650;font-size:14px;margin-top:15px}input,select,button{display:block;width:100%;padding:12px;border-radius:10px;border:1px solid #bfd3cb;font:inherit;margin-top:5px;background:white}button{background:#0b715b;color:white;cursor:pointer;font-weight:700;margin-top:20px}canvas{max-width:100%;max-height:85vh;align-self:center;justify-self:center;border-radius:14px}p{font-size:14px} @media(max-width:740px){main{grid-template-columns:1fr;margin:0}}
+</style>
+<main><form><small>FOUNDER TOOLS / 01</small><h1>Race studio</h1>
+<p>Enter verified, active recurring revenue after discounts. Divide annual plans by 12 first. Exclude trials, tax and refunded subscriptions. No data leaves this page.</p>
+<label>Week ending (UTC)<input id="date" type="date" required></label>
+<label>Bracket MRR in USD<input id="br" type="number" min="0" max="999999" step=".01" required></label>
+<label>Kwords MRR in USD<input id="kw" type="number" min="0" max="999999" step=".01" required></label>
+<label>Format<select id="format"><option value="1350">Instagram feed · 4:5</option><option value="1920">Reels, TikTok, Shorts · 9:16</option><option value="608">X and YouTube · 16:9</option></select></label>
+<button>Export PNG</button><p>Amounts are manual. Blank amounts show a preview. Save each week's figures separately.</p></form>
+<canvas width="1080" height="1350" aria-label="Revenue comparison preview"></canvas></main>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d'),form=document.querySelector('form');
+const get=id=>document.getElementById(id);
+get('date').value=new Date().toISOString().slice(0,10);
+function paint(){
+  const wide=get('format').value==='608';
+  c.width=wide?1920:1080;c.height=wide?1080:Number(get('format').value);
+  const w=c.width,h=c.height;
+  const base=(h-(wide?830:1090))/2;
+  function box(x,y,a,b,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,a,b,r);ctx.fill()}
+  function type(t,x,y,size,color='#fff',weight=700){ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(t,x,y)}
+  box(0,0,w,h,0,'#082f32');
+  ctx.translate(0,base);
+  type('BUILD IN PUBLIC    /    '+get('date').value,78,42,26,'#9ddecd');
+  type('The race to $10K MRR',74,155,wide?102:82);
+  type('$1     →     $1,000     →     $10,000',80,230,43,'#e4f3f0',500);
+  const values=['br','kw'].map(id=>get(id).valueAsNumber);
+  const goal=[1,1000,10000].find(v=>values.some(n=>!Number.isFinite(n)||n<v))||10000;
+  ['Bracket','Kwords'].forEach((name,i)=>{
+    const x=wide?80+900*i:78,y=wide?308:315+i*320,a=wide?850:924,b=wide?394:285;
+    const color=i?'#ffd395':'#8becc5',ink='#082f32',n=values[i];
+    box(x,y,a,b,38,color);
+    type(name,x+42,y+67,42,ink);
+    type(isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'Pending',x+39,y+(wide?222:171),wide?108:94,ink,800);
+    box(x+42,y+b-66,a-84,18,9,'#00000020');
+    if(n>0)box(x+42,y+b-66,(a-84)*Math.min(n/goal,1),18,9,ink);
+  });
+  type('USD per month    /    Bars capped at $'+goal.toLocaleString('en-US'),80,wide?798:1020,31,'#bdded8',500);
+}
+form.oninput=paint;paint();
+form.onsubmit=e=>{e.preventDefault();paint();const a=document.createElement('a');a.href=c.toDataURL();a.download='race-'+get('date').value+'-'+c.height+'.png';a.click()};
+</script></html>

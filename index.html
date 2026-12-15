@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Layout: a pocket tax form. Boxed fields with box numbers, a soft green highlight on your row, receipts you swipe. */
@@ -712,6 +712,8 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
 .kw.ok > span:first-child { background: var(--keep); }
 
 </style>
+<link rel="stylesheet" href="studio.css">
+<script src="studio.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -719,14 +721,21 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
   <!-- Welcome: the bracket finder -->
   <section class="screen" id="scr-welcome" hidden>
     <header class="topbar">
-      <div class="wordmark" role="img" aria-label="Bracket"><span class="br l">[</span><span class="wm-word">bracket</span><span class="br r">]</span></div>
-      <div class="top-actions"><span class="eyebrow" id="w-country">2026 · Canada</span><button class="icon-btn theme-btn" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div>
-    </header>
-    <div class="welcome-body">
-      <h1 class="display-l">Find your bracket.</h1>
-      <p class="lede">See how your pay ranks against people your age, what tax bracket you're in, what your city costs, and where your money goes.</p>
-      <div class="finder">
-        <div class="grid2">
+      <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#07765b"/><path fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" d="M14 10H9v20h5M26 10h5v20h-5"/><path stroke="#a6f1ba" stroke-width="3.6" stroke-linecap="round" d="M17 25v-6m6 6V14"/></svg>Bracket</div>
+      <div class="top-actions"><button class="navlink" id="w-sample" type="button">Sample plan</button><button class="icon-btn theme-btn" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button class="navsign" id="w-signin" type="button" hidden>Sign in to sync your plan</button></div></header>
+    <main class="welcome-body">
+      <div class="vista"><span id="w-country"></span><h1>Find your bracket<span>.</span></h1>
+        <p>See what you keep, how your pay compares, and what a raise is really worth.</p>
+      </div>
+      <div class="columns">
+      <section class="panel details">
+        <h2><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></i>Your details</h2>
+        <div class="finder"><div class="field">
+          <label for="w-income">Annual income before tax</label>
+          <div class="money-input"><span>$</span><input id="w-income" type="text" inputmode="numeric" autocomplete="off" aria-describedby="w-income-note"><small id="currency"></small></div>
+          <p class="hint" id="w-income-note"></p>
+        </div>
+      <div class="grid2">
           <div class="field">
             <label for="w-age">Your age</label>
             <input id="w-age" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="e.g. 34">
@@ -741,25 +750,37 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
           <div class="field"><label for="w-filing">Filing status</label><select id="w-filing" class="filing-select"></select></div>
           <div class="field" data-married hidden><label for="w-spouse">Spouse's yearly pay</label><div class="money-input sm"><span>$</span><input id="w-spouse" class="spouse-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></div></div>
         </div>
-        <div class="field">
-          <label for="w-income">Yearly pay before tax</label>
-          <div class="money-input"><span>$</span><input id="w-income" type="text" inputmode="numeric" autocomplete="off" aria-describedby="w-income-note"></div>
-          <p class="hint" id="w-income-note"></p>
         </div>
+        <p id="w-error" role="alert" hidden></p><a href="#split" id="quick-net"></a><div class="cta-stack"><button class="btn primary" id="w-start" type="button"></button>
+        <button class="btn text" id="w-resume" type="button" hidden>Back to my plan</button></div>
+        <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span id="w-privacy">Your files and numbers stay on this device.</span></p>
+      </section>
+      <section class="panel pay">
+        <div class="payhead"><h2><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8Z"/></svg></i>Pay breakdown</h2>
+          <div id="period" role="group" aria-label="Pay period"><button data-div="12" aria-pressed="true">Monthly</button><button data-div="1" aria-pressed="false">Yearly</button></div>
+        </div>
+        <div id="split" aria-live="polite"></div>
+        <div class="lab">
+          <div class="labhead"><h3><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 18l8-8 4 4 8-9m-7 0h7v7"/></svg>What if?</h3><select id="experiment" aria-label="Scenario"><option value="raise">Get a raise</option><option value="target">Target take-home</option><option value="week">Work fewer days</option></select></div>
+          <div id="adjust"><input id="shift" type="range" min="0" max="50" value="10" aria-label="Raise percentage"><output for="shift"></output></div>
+          <label id="target-row" hidden>Monthly take-home goal ($)<input id="target" type="text" inputmode="numeric" maxlength="8" value="5000"></label>
+          <p id="forecast" aria-live="polite"></p>
+        </div>
+      </section>
       </div>
+      <section class="panel compare">
+        <h2><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20v-6m7 6V4m7 16V9"/></svg></i>How you compare</h2>
+
       <div class="view-toggle" id="w-view"></div>
       <div class="result-card" id="w-result" aria-live="polite"></div>
-      <div class="cta-stack">
-        <button class="btn primary" id="w-start" type="button">Build my money plan</button>
-        <button class="btn ghost" id="w-sample" type="button">Explore a sample plan</button>
-        <button class="btn text" id="w-resume" type="button" hidden>Back to my plan</button>
-        <button class="btn text" id="w-signin" type="button" hidden>Sign in to sync your plan</button>
-        <button class="btn text" id="w-restore" type="button" hidden>Restore a backup</button>
+      </section>
+      <footer>2026 estimates for planning only. Actual pay and taxes may vary.
+      <button class="btn text" id="w-restore" type="button" hidden>Restore a backup</button>
         <input type="file" id="w-restore-file" accept=".json,application/json" hidden>
         <p class="hint" id="w-restore-note" role="status"></p>
-      </div>
-      <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span id="w-privacy">Your files and numbers stay on this device.</span></p>
-    </div>
+      </footer>
+    </main>
+
   </section>
 
   <!-- Onboarding -->
@@ -887,7 +908,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
   <!-- Dashboard -->
   <section class="screen" id="scr-dash" hidden>
     <header class="topbar">
-      <div class="wordmark" role="img" aria-label="Bracket"><span class="br l">[</span><span class="wm-word">bracket</span><span class="br r">]</span></div>
+      <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#07765b"/><path fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" d="M14 10H9v20h5M26 10h5v20h-5"/><path stroke="#a6f1ba" stroke-width="3.6" stroke-linecap="round" d="M17 25v-6m6 6V14"/></svg>Bracket</div>
       <div class="top-actions"><button class="icon-btn theme-btn" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
       <button class="btn small lock-btn" id="lock-btn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Lock in</span></button>
       <button class="icon-btn" id="open-settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
@@ -5318,9 +5339,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
   'use strict';
   var T = window.BracketTax, P = window.BracketParse, I = window.BracketIdeas, S = window.BracketSample;
   var C = window.BracketCensus, K = window.BracketCareers, PL = window.BracketPlan, X = window.BracketTips, CL = window.BracketCloud, CT = window.BracketCities;
-  var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-  var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  var TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var TESSERACT = './readers/tesseract.min.js';
   var STORE = 'bracket.v1';
   var EXAMPLE_PAY = 65000;
 
@@ -5478,6 +5497,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     });
   }
   function save() {
+    if (state.sample) return;
     try { window.localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ }
     if (cloud) cloud.noteSave();
   }
@@ -5637,10 +5657,8 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     });
   }
   function getPdfLib() {
-    return loadScript(PDFJS).then(function () {
-      var lib = window.pdfjsLib;
-      if (!lib) throw new Error('pdf.js missing');
-      lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+    return import('./readers/pdf.min.mjs').then(function (lib) {
+      lib.GlobalWorkerOptions.workerSrc = './readers/pdf.worker.min.mjs';
       return lib;
     });
   }
@@ -5691,7 +5709,13 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
   function ocr(blob) {
     return withTimeout(loadScript(TESSERACT).then(function () {
       if (!window.Tesseract) throw new Error('ocr missing');
-      return window.Tesseract.recognize(blob, 'eng');
+      var dir = new URL('./readers/', document.baseURI).href;
+      return window.Tesseract.createWorker('eng', 1, {
+        workerPath: dir + 'worker.min.js', workerBlobURL: false,
+        corePath: dir + 'tesseract-core-lstm.wasm.js', langPath: dir
+      }).then(function (worker) {
+        return worker.recognize(blob).finally(function () { worker.terminate(); });
+      });
     }).then(function (r) { return (r && r.data && r.data.text) || ''; }), 90000);
   }
   /* Word (.docx): read word/document.xml out of the zip and keep paragraph breaks */
@@ -6126,6 +6150,9 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
 
   // ----- welcome -----
   function renderWelcome() {
+    $('#w-error').hidden = true;
+    $('#w-income').setCustomValidity('');
+    $('#w-age').setCustomValidity('');
     provOptions();
     $('#w-prov').value = state.prov;
     renderHousehold();
@@ -6139,14 +6166,14 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     $('#w-start').textContent = own ? 'Update my plan' : 'Build my money plan';
     renderWelcomeResult();
   }
+  var studio = window.createStudio(T, money, pct);
   function renderWelcomeResult() {
+    studio(state, isUS());
     var inp = $('#w-income');
     var med = state.age ? C.rank(state.age, state.prov, null) : null;
     inp.placeholder = med ? nf0.format(med.median) : nf0.format(EXAMPLE_PAY);
-    var note = '';
-    if (state.incomeSource === 'census') note = med ? 'Leave blank to use the middle income for your age.' : 'Optional. Add your age to compare with people your age.';
-    else if (state.incomeSource === 'stubs') note = 'From your pay stubs.';
-    $('#w-income-note').textContent = note;
+    var note = state.incomeSource === 'stubs' ? 'From your pay stubs.' : '';
+    $('#w-income-note').textContent = state.incomeSource === 'census' ? (med ? 'Using median pay for your age.' : 'Using example pay. Enter yours to personalize.') : note;
     $('#w-view').innerHTML = viewToggle(state.bView);
     var st = PL.streams(state.gross, state.prov, state.streams);
     $('#w-result').innerHTML = state.bView === 'tax' ? taxHero(state.gross, state.prov, payLabel()) : state.bView === 'col' ? colView({ prov: state.prov, gross: state.gross }) :
@@ -6914,6 +6941,12 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     if (m.cutTotal > 0) {
       html += '<div class="callout"><span class="k">After your cuts</span><div>Cutting what you swiped left adds <b class="pos">' + signed(m.cutTotal) + '</b> a month, so you\'d have <b>' + signed(m.fcfAfter) + '</b> free.</div><div><button class="btn small" type="button" data-tab-go="save">See the cut list</button></div></div>';
     }
+    html += '<section class="lab" id="stress"><h3>Can I afford it?</h3>' +
+      '<div class="grid2"><label>New monthly bill ($)<input id="bill" type="number" min="0" value="100"></label>' +
+      '<label>Cash reserve ($)<input id="reserve" type="number" min="0" placeholder="0"></label></div>' +
+      '<label for="shock">Take-home pay cut <output id="loss"></output></label>' +
+      '<input id="shock" type="range" min="0" max="100" step="5" value="0">' +
+      '<div id="impact" aria-live="polite"></div></section>';
     var savePct = Math.max(0, m.fcf) / th;
     html += '<div class="section"><div class="section-head"><span class="eyebrow">50 / 30 / 20 check</span></div><div class="meters">' +
       meter('Needs', m.need / th, 0.5, 'max') + meter('Wants', m.want / th, 0.3, 'max') + meter('Saving', savePct, 0.2, 'min') +
@@ -6931,6 +6964,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     html += '<p class="note">' + (b ? 'From your bank files: ' + esc(fmtDate(b.from)) + ' – ' + esc(fmtDate(b.to)) + ', averaged per month.' + (b.skippedMonthly > 1 ? ' You also moved ' + money(b.skippedMonthly) + ' a month between your own accounts, which isn\'t counted as spending.' : '') : 'From your own estimates.') + '</p>' +
       (b ? '' : '<div class="row" style="margin-top:8px"><button class="btn small" type="button" data-goto="1">Upload a bank CSV for real numbers</button></div>') + '</div>';
     $('#tab-cash').innerHTML = html;
+    window.cashTest(m, money);
   }
   function legendRow(cls, label, v, th) {
     return '<div class="li"><span class="sw ' + cls + '"></span><span>' + label + '</span><span class="pc">' + pct(v / th, 0) + '</span><span class="num">' + money(v) + '</span></div>';
@@ -7947,6 +7981,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
   function applyCloud(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
     var mine = {}, wasOn = state.onboarded;
+    draftBeforeSample = null;
     CL.LOCAL_ONLY.forEach(function (k) { mine[k] = state[k]; });
     if (!adopt(Object.assign({}, data, mine))) return false;
     ui.stubFiles = {}; ui.stubBlobs = {}; ui.stubOpen = {}; ui.bank = null; ui.resume = null; ui.career = {}; ui.aiError = null;
@@ -7958,6 +7993,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     return true;
   }
   function wipeLocal() {
+    draftBeforeSample = null;
     try { window.localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
     state = defaults(); ui.stubFiles = {}; ui.stubBlobs = {}; ui.stubOpen = {}; ui.bank = null; ui.confirmClear = false; ui.aiError = null; ui.resume = null; ui.career = {};
   }
@@ -8181,7 +8217,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     if (!btn || !line) return;
     var i = cloud ? cloud.info() : null;
     btn.hidden = !i || i.signedIn;
-    btn.textContent = i && i.status === 'expired' ? 'Sign in again to sync' : 'Sign in to sync your plan';
+    btn.textContent = i && i.status === 'expired' ? 'Sign in again' : 'Sign in';
     line.textContent = i && i.signedIn ? 'Signed in. Your plan syncs, locked with your password.' : 'Your files and numbers stay on this device.';
   }
   /* The sync engine reports in: update what's on screen without wiping half-typed forms */
@@ -8408,7 +8444,9 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
   }
 
   // ---------- sample plan ----------
+  var draftBeforeSample;
   function loadSample() {
+    if (!state.sample) draftBeforeSample = state;
     var SM = SX();
     if (!state.sample) { ui.provBeforeSample = state.prov; ui.cityBeforeSample = state.city; }
     var stubs = SM.stubTexts().map(function (text, i) {
@@ -8431,6 +8469,13 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
     show('dash');
   }
   function startOwn() {
+    if (state.sample && draftBeforeSample) {
+      state = draftBeforeSample;
+      draftBeforeSample = null;
+      ui.bank = null; ui.resume = null; ui.career = {};
+      state.step = 0; show('onboard');
+      return;
+    }
     var back = state.sample && ui.provBeforeSample && T.known(ui.provBeforeSample);
     var keep = state.sample ? { prov: back ? ui.provBeforeSample : state.prov, city: back ? ui.cityBeforeSample || '' : state.city, freq: state.freq, hours: state.hours, bView: state.bView }
       : { prov: state.prov, city: state.city, age: state.age, gross: state.gross, incomeSource: state.incomeSource === 'stubs' ? 'manual' : state.incomeSource, freq: state.freq, hours: state.hours, bView: state.bView,
@@ -8506,13 +8551,25 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
       box.addEventListener('blur', function (e) { if (e.target.classList.contains('spouse-input')) e.target.value = fmtInputMoney(state.spouse); }, true);
     });
     // welcome
-    var updW = debounce(function () { renderWelcomeResult(); save(); }, 150);
-    $('#w-income').addEventListener('input', function (e) { onIncomeInput(e.target); updW(); });
-    $('#w-income').addEventListener('blur', function (e) { e.target.value = state.incomeSource === 'census' ? '' : fmtInputMoney(state.gross); });
-    $('#w-age').addEventListener('input', function (e) { onAgeInput(e.target); updW(); });
+    function updW() {
+      var age = $('#w-age'), pay = $('#w-income');
+      age.setCustomValidity(age.value && (!/^\d{2,3}$/.test(age.value) || !parseAge(age.value)) ? 'Enter an age from 15 to 110.' : '');
+      pay.setCustomValidity(pay.value.trim() && (!/^\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?k?$/i.test(pay.value.trim()) || !parseMoney(pay.value)) ? 'Enter positive annual pay, such as 65000 or 65k.' : '');
+      var error = $('#w-error');
+      error.textContent = pay.validationMessage || age.validationMessage;
+      error.hidden = !error.textContent;
+      if (!error.hidden) return;
+      onAgeInput(age);
+      if (state.incomeSource !== 'stubs' || pay.value !== fmtInputMoney(state.gross)) onIncomeInput(pay);
+      renderWelcomeResult(); save();
+    }
+    $('#w-income').addEventListener('input', updW);
+    $('#w-income').addEventListener('blur', function (e) { if (!e.target.validity.valid || !$('#w-age').validity.valid) return; e.target.value = state.incomeSource === 'census' ? '' : fmtInputMoney(state.gross); });
+    $('#w-age').addEventListener('input', updW);
     $('#w-prov').addEventListener('change', function (e) { onProv(e.target.value); renderWelcomeResult(); });
     $('#w-view').addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (b) { state.bView = b.getAttribute('data-view'); save(); renderWelcomeResult(); } });
     $('#w-start').addEventListener('click', function () {
+      if (!$('#w-income').reportValidity() || !$('#w-age').reportValidity()) return;
       if (state.sample) { startOwn(); return; }
       state.step = 0; show('onboard');
     });
@@ -8845,7 +8902,7 @@ details.more-in > summary { cursor: pointer; padding: 12px 0 4px; font-weight: 7
       try { ls = window.localStorage; } catch (e) { ls = null; }
       cloud = CL.create({ config: conf, apiBase: serverBase(), storage: ls, hooks: { snapshot: function () { return state; }, apply: applyCloud, hasPlan: hasPlan, changed: onCloud } });
     }
-    loadOffers();
+    if (navigator.onLine !== false) loadOffers();
     show(screen || 'welcome');
     if (cloud) {
       var lastPull = Date.now();
