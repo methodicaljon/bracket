@@ -205,7 +205,12 @@ export function createAccounts(deps) {
       return { ok: true };
     },
 
-    async logout(uid) {
+    async logout(uid, authTime) {
+      // Firebase uses whole seconds and only revokes tokens strictly older than validSince.
+      const now = Date.now();
+      if (authTime === Math.floor(now / 1000)) {
+        await new Promise(resolve => setTimeout(resolve, 1005 - now % 1000));
+      }
       await auth.revokeRefreshTokens(uid);
       return { ok: true };
     },

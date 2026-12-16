@@ -7,7 +7,8 @@ server/*
 !index.html
 !config.js
 !studio.*
-!valley.svg
+!artwork/
+!artwork/*.png
 !manrope.woff2
 !Manrope-LICENSE.txt
 !icon-*.png

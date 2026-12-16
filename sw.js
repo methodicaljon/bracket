@@ -2,8 +2,8 @@
    Network first, then the cache. Old caches are deleted on activate so a
    previous visit cannot keep serving a stale shell once this worker takes over.
    API responses are never cached. */
-const CACHE = 'bracket-v8';
-const SHELL = ['./valley.svg', './manrope.woff2', './studio.css', './studio.js', './', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'bracket-v9';
+const SHELL = ['./artwork/raise.png','./artwork/week.png','./artwork/target.png','./artwork/offer.png', './manrope.woff2', './studio.css', './studio.js', './', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 function shellUrl(url) {
   return SHELL.some(function (path) {

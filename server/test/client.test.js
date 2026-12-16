@@ -140,11 +140,11 @@ test('Canadian and US tax engines still calculate', () => {
   assert.equal(tax.known('ZZ'), false);
 });
 
-test('original icon files keep their roles', () => {
+test('Bracket icons keep their PWA roles', () => {
   const expected = {
-    'icon-192.png': '07130e1d1482fded273b33c2d89b36fc76b8019c1f47af27b8afffcde2196419',
-    'icon-512.png': '605f610fd0f18f064bad7d482c1943538045dabf6e94514402807229184d1856',
-    'icon-maskable-512.png': '15e98bc1968f5239354790c16da058870ede98053f275581385419dcaffd32fd'
+    'icon-192.png': '8fcd0a2204558427fafe8017e49b6a351401440b16f28337bffe72ae5ee6a449',
+    'icon-512.png': '24c83bd723fe45959f0d375b5cb718123a9943d0021687a1ec3022b63bd8ae1e',
+    'icon-maskable-512.png': 'dc7baac93d1ff93832367f9358fddb2bb339b7a75a26db151edf79b5b2c23c83'
   };
   for (const [name, hash] of Object.entries(expected)) {
     const bytes = readFileSync(path.join(root, name));
@@ -166,7 +166,7 @@ test('original icon files keep their roles', () => {
 
 test('service worker drops stale caches and does not cache API responses', async () => {
   const source = readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(source, /bracket-v8/);
+  assert.match(source, /bracket-v9/);
   const store = new Map();
   const listeners = {};
   let fetchCalls = 0;
@@ -225,18 +225,18 @@ test('service worker drops stale caches and does not cache API responses', async
   await freshDone;
   assert.equal(body, 'fresh');
   assert.ok(fetchCalls >= 1);
-  assert.equal(store.get('bracket-v8').has('http://localhost/index.html'), true);
-  const before = store.get('bracket-v8').size;
+  assert.equal(store.get('bracket-v9').has('http://localhost/index.html'), true);
+  const before = store.get('bracket-v9').size;
   let notesDone;
   listeners.fetch({
     request: { method: 'GET', url: 'http://localhost/notes.txt' },
     respondWith(p) { notesDone = p; }
   });
   await notesDone;
-  assert.equal(store.get('bracket-v8').has('http://localhost/notes.txt'), false);
-  assert.equal(store.get('bracket-v8').size, before);
+  assert.equal(store.get('bracket-v9').has('http://localhost/notes.txt'), false);
+  assert.equal(store.get('bracket-v9').size, before);
 
-  store.get('bracket-v8').set('http://localhost/index.html', true);
+  store.get('bracket-v9').set('http://localhost/index.html', true);
   sandbox.fetch = async () => { throw new Error('offline'); };
   let offline = '';
   let offlineDone;

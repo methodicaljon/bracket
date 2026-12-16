@@ -16,7 +16,7 @@ const PUBLIC_FILES = new Map([
     'tesseract.js-core/tesseract-core-lstm.wasm.js',
     '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'
   ].map(file => ['/readers/' + path.basename(file), 'node_modules/' + file]),
-  ...['valley.svg', 'manrope.woff2', 'studio.css', 'studio.js'].map(name => ['/' + name, name]),
+  ...['artwork/raise.png', 'artwork/week.png', 'artwork/target.png', 'artwork/offer.png', 'manrope.woff2', 'studio.css', 'studio.js'].map(name => ['/' + name, name]),
   ['/', 'index.html'],
   ['/index.html', 'index.html'],
   ['/config.js', 'config.js'],
@@ -128,7 +128,7 @@ export function createHandler(deps) {
     if (!match) throw new HttpError(401, 'UNAUTHENTICATED');
     try {
       const decoded = await deps.auth.verifyIdToken(match[1], true);
-      return { uid: decoded.uid, email: decoded.email || null };
+      return { uid: decoded.uid, email: decoded.email || null, authTime: decoded.auth_time };
     } catch {
       throw new HttpError(401, 'UNAUTHENTICATED');
     }
@@ -243,7 +243,7 @@ export function createHandler(deps) {
       }
       if (req.method === 'POST' && pathname === '/api/auth/logout') {
         const user = await requireUser(req);
-        return send(res, 200, await accounts.logout(user.uid));
+        return send(res, 200, await accounts.logout(user.uid, user.authTime));
       }
       if (req.method === 'POST' && pathname === '/api/auth/delete') {
         const user = await requireUser(req);

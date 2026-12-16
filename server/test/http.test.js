@@ -229,7 +229,8 @@ describe('firebase emulator and mocked Stripe', { skip: emulator ? false : 'Fire
     assert.equal(offers.json.automaticTax, false);
     const page = await call('GET', '/');
     assert.equal(page.status, 200);
-    assert.match(page.text, /Find your bracket/);
+    assert.match(page.text, /Pay overview/);
+    assert.match(page.text, /Take-home pay/);
     assert.equal((await call('GET', '/.env')).status, 404);
     assert.equal((await call('GET', '/server/src/billing.js')).status, 404);
     assert.equal((await call('POST', '/api/billing/grant', { body: { active: true } })).status, 404);

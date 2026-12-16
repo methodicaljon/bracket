@@ -8,7 +8,7 @@ The original app notes are in [README.txt](README.txt).
 
 ## What is included
 
-- The original single-file app, icons, manifest, and service worker.
+- An interactive pay overview, scenario comparisons, onboarding and plan dashboard. The service worker caches the shell, Manrope, and scenario artwork.
 - Firebase email/password remains the identity system. Usernames are claimed on the server.
 - Stripe Checkout for one subscription: **USD 9.99 per month** in the United States and **CAD 9.99 per month** in Canada. The country is chosen in the account screen, and the currency is shown before checkout. There is no trial.
 - Stripe Customer Portal for cancellation and payment-method updates.
@@ -27,12 +27,12 @@ Leave `PAID_FEATURES` empty to keep today's behavior: sync follows the Firebase 
 
 ## Icon check
 
-The three PNG files from the original bundle were not edited. Pixel samples:
+The installed app uses the same mark as the navigation. The client tests check both image content and corner opacity.
 
 - `icon-192.png` and `icon-512.png` have transparent corners (regular icons).
 - `icon-maskable-512.png` is opaque to the edges (maskable).
 
-`manifest.webmanifest` already points the maskable purpose at `icon-maskable-512.png` and the regular icons at the other two files. Nothing was swapped.
+`manifest.webmanifest` already points the maskable purpose at `icon-maskable-512.png` and the regular icons at the other two files.
 
 ## Stripe Tax
 
@@ -125,3 +125,11 @@ No live Firebase Auth account was created or modified.
 - The app was not deployed. Webhooks have nowhere public to land.
 
 Until those exist, do not treat sign-in or payments as working on Stripe or Firebase.
+
+## Overview and scenarios
+
+The overview uses employment income only. The plan can include other cash flows and actual deposits. People can preview changes to their household before committing them. A new plan skips repeated salary entry if the overview already has a manually entered salary. Use Back to add pay stubs or change frequency.
+
+The four scenario illustrations are local assets. To rebuild them with Blender 4.3, run `blender -b -t 4 -P scripts/artwork.py` from this directory. Pins last for this page session and clear when pay or household assumptions change.
+
+Run `npm run build:static` after installing dependencies to generate the standalone public test build in `dist/`. This version omits Firebase, accounts, billing and search indexing. It stores plans on the current device. The Node service remains the deployment target for connected accounts.
