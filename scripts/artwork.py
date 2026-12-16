@@ -31,7 +31,7 @@ def mat(h,metal=.12,rough=.27):
  s.inputs['Base Color'].default_value=tuple((v/255)**2.2 for v in bytes.fromhex(h))+(1,)
  s.inputs['Metallic'].default_value=metal;s.inputs['Roughness'].default_value=rough
  return m
-milky=mat('fffaff');lilac=mat('a57aff');plum=mat('5528c2');lilac2=mat('e1c9ff');silver=mat('d4e5ff',.78,.19)
+milky=mat('fffaff');ice=mat('38bfff');ocean=mat('0754b0');silver=mat('d4e5ff',.78,.19)
 sky=mat('59aeff');blue=mat('1d52b7');aqua=mat('82ffdd');coral=mat('ff4861');cream=mat('ffdbc4');red=mat('ae253b')
 gold=mat('ffae21',.58,.23);honey=mat('ffd164',.55);orange=mat('cf6517',.56);mint=mat('39f5a6',.17)
 def finish(m,bevel=0):
@@ -76,8 +76,8 @@ mesh=b.data.meshes.new('raise')
 mesh.from_pydata(verts,[],[tuple(range(7)),tuple(reversed(range(7,14)))]+[(i,i+7,(i+1)%7+7,(i+1)%7) for i in range(7)])
 ob=b.data.objects.new('rise',mesh);sc.collection.objects.link(ob);b.context.view_layer.objects.active=ob;finish(mint,.10)
 render('raise',-7,3.64)
-disk((-.14,0,-.09),1.43,.61,plum,True,.17)
-for i,m in enumerate([lilac,milky,lilac,milky,plum]):
+disk((-.14,0,-.09),1.43,.61,ocean,True,.17)
+for i,m in enumerate([ice,milky,ice,milky,ocean]):
  disk((-.14,-.31-i*.046,-.09),1.34-i*.265,.12,m,True,.049)
 rod((-.14,-.55,-.09),(1.36,-1.64,1.54),.071,silver)
 for i in [0,.16,.32]:

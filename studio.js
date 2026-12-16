@@ -21,17 +21,17 @@ function drawRibbon(canvas) {
     c.moveTo(-40,250+90*t);
     c.bezierCurveTo(260,450-185*t,310,82+250*t,502,144+45*t);
     c.bezierCurveTo(600,177-5*t,660,230-280*t,740,-60+60*t);
-  },['#111338','#5226c6','#a62dff','#f362b0','#ff826e'],135,.81);
+  },['#071e49','#0b66ed','#109eff','#55deff','#abfff5'],135,.81);
   ribbon(t=>{
     c.moveTo(-2,358+100*t);
     c.bezierCurveTo(295,344-160*t,344,318+100*t,500,77+180*t);
     c.bezierCurveTo(557,-12+239*t,652,50+59*t,730,80-143*t);
-  },['#151166','#4456ff','#692dfc','#f387c5','#ff9168'],109,1.16);
+  },['#062a7a','#1578ff','#19bcff','#82f5ff','#55ffe7'],109,1.16);
   ribbon(t=>{
     c.moveTo(14,363+125*t);
     c.bezierCurveTo(220,326-27*t,300,179+65*t,457,238+143*t);
     c.bezierCurveTo(610,295+72*t,653,134-13*t,746,85+140*t);
-  },['#180b6f','#3156ff','#429fff','#8755ff','#9528f5'],120,.9);
+  },['#042c77','#126aff','#57dfff','#218dff','#0051da'],120,.9);
 }
 
 window.createStudio = function(tax, cities, census, money, money2, pct, filings, examplePay, commit) {
@@ -189,8 +189,8 @@ window.createStudio = function(tax, cities, census, money, money2, pct, filings,
     el('net').classList.toggle('wide',whole.length>11);
     el('keep-line').innerHTML = 'You keep <b>'+pct(base.net/gross,1)+'</b> of your gross pay';
     const rows = [
-      ['Take-home pay',base.net,'#ab94ff'],
-      ['Federal tax',base.incomeTax-base.provTotal,'#76b9ff'],
+      ['Take-home pay',base.net,'var(--pay-blue)'],
+      ['Federal tax',base.incomeTax-base.provTotal,'var(--tax-blue)'],
       [us?'State & local tax':'Provincial tax',base.provTotal,'#ffad81'],
       ['Payroll deductions',base.payrollTotal,'#62dbc1']
     ];

@@ -25,6 +25,13 @@ try {
     for (const width of [320,390,768,900,1024,1360]) {
       await p.setViewport({width,height:900});
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,name+' overflow '+width);
+      const headerFits = await p.evaluate(() => {
+        const group = document.querySelector('.screen:not([hidden]) .theme-switch');
+        if (!group) return true;
+        const header = group.closest('header').getBoundingClientRect();
+        return group.parentElement.getBoundingClientRect().right <= header.right + 1;
+      });
+      assert.ok(headerFits, name + ' header overflow ' + width);
     }
   };
   await p.goto(process.env.APP_URL || 'http://localhost:3000/');
@@ -33,9 +40,27 @@ try {
   const expected = (gross,region,period) => p.evaluate((gross,region,period)=>
     '$'+(BracketTax.calc(gross,region).net/period).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}), gross,region,period);
   assert.equal(await text('#net'),await expected(65000,'NY',12));
-  await p.click('#scr-welcome .theme-btn');
-  assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'light');
-  await p.click('#scr-welcome .theme-btn');
+  const checkTheme = async theme => {
+    const state = await p.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      selected: Array.from(document.querySelectorAll('.theme-switch input:checked'), el => el.value),
+      bar: document.querySelector('meta[name="theme-color"]').content,
+      paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
+    }));
+    assert.equal(state.theme, theme);
+    assert.deepEqual(state.selected, [theme,theme,theme]);
+    assert.equal(state.bar, state.paper);
+  };
+  await checkTheme('dark');
+  await p.setViewport({width:320,height:720,hasTouch:true});
+  await p.tap('#scr-welcome .theme-switch [value="light"]');
+  await checkTheme('light');
+  await p.reload();
+  await checkTheme('light');
+  await fit('Light overview');
+  await p.focus('#scr-welcome .theme-switch [value="light"]');
+  await p.keyboard.press('ArrowRight');
+  await checkTheme('dark');
   await p.click('#privacy');
   assert.doesNotMatch(await text('#split'),/\$/);
   await p.click('#privacy');
@@ -119,12 +144,21 @@ try {
     await p.click('#ob-next');
   }
   await p.waitForSelector('#scr-dash',{visible:true});
+  await p.click('#scr-dash .theme-switch [value="light"]');
+  await checkTheme('light');
+  await p.click('#open-settings');
+  await fit('Settings');
+  await p.click('#scr-settings .theme-switch [value="dark"]');
+  await checkTheme('dark');
+  await p.click('#close-settings');
+  await p.click('#scr-dash .theme-switch [value="light"]');
   await p.click('#lock-btn');
   await fit('Focus');
   await p.click('#lock-btn');
   await p.setOfflineMode(true);
   await p.reload();
   await p.waitForSelector('#scr-dash',{visible:true});
+  await checkTheme('light');
   assert.equal(await p.evaluate(()=>typeof window.createStudio),'function');
   assert.deepEqual(errors,[]);
   console.log('Calculator, sample return, dashboard, onboarding and offline reload passed.');
